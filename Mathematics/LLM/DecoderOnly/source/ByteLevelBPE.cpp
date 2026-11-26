@@ -38,12 +38,16 @@ std::vector<std::string> ByteLevelBPE::split(const std::string &dataset) {
 
         size_t char_len = 1;
         if ((c & 0x80) == 0x00) {
+            //0xxxxxxx	(c & 0x80) == 0x00	1 個 Byte 的字元	英文字母 A、數字 1
             char_len = 1;
         } else if ((c & 0xE0) == 0xC0) {
+            //110xxxxx	(c & 0xE0) == 0xC0	2 個 Bytes 的字元	拉丁變音符號 é、希臘字母
             char_len = 2;
         } else if ((c & 0xF0) == 0xE0) {
+            //1110xxxx	(c & 0xF0) == 0xE0	3 個 Bytes 的字元	繁體中文 你、日文假名
             char_len = 3;
         } else if ((c & 0xF8) == 0xF0) {
+            //11110xxx	(c & 0xF8) == 0xF0	4 個 Bytes 的字元	表情符號 😀
             char_len = 4;
         }
 
@@ -56,9 +60,20 @@ std::vector<std::string> ByteLevelBPE::split(const std::string &dataset) {
         if (char_len == 1) {
             if (std::isspace(c)) {
                 flush();
-            } else if (std::isdigit(c) || std::ispunct(c)) {
-                flush();
-                arr.push_back(token);
+            } else if (std::isdigit(c)) {
+                if (std::isspace(dataset[i + 1])) {
+                    current += token;
+                    flush();
+                } else {
+                    current += token;
+                }
+            } else if (std::ispunct(c)) {
+                if (std::isdigit(dataset[i - 1]) && std::isdigit(dataset[i + 1])) {
+                    current += token;
+                } else {
+                    flush();
+                    arr.push_back(token);
+                }
             } else {
                 current += token;
             }
@@ -109,10 +124,21 @@ std::unordered_map<std::string, std::vector<std::string>> ByteLevelBPE::initiali
         if (is_tag) {
             token.push_back(word);
         } else {
-            for (char & c : word) {
-                std::string single_byte(1, c);
-                token.push_back(single_byte);
+
+            for (size_t i = 0; i < word.size(); ++i) {
+                const char &c = word[i];
+                size_t len = utf8CharLen(c);
+                if (i + len > word.size()) len = 1;
+                if (len == 4) {
+                    token.push_back(word.substr(i, len));
+                    i += len;
+                } else {
+                    std::string single_byte(1, c);
+                    token.push_back(single_byte);
+                };
+
             }
+
         }
 
         splits[word] = std::move(token);
@@ -167,7 +193,7 @@ std::string ByteLevelBPE::mergeBestPair(const std::pair<std::string, std::string
     return best_pair.first + best_pair.second;
 }
 
-std::vector<std::string> ByteLevelBPE::train(const std::vector<std::string> &dataset) {
+void ByteLevelBPE::train(const std::vector<std::string> &dataset) {
 
     std::vector<std::string> words;
 
@@ -192,6 +218,9 @@ std::vector<std::string> ByteLevelBPE::train(const std::vector<std::string> &dat
     vocab.insert(vocab.end(), vocab_set.begin(), vocab_set.end());
 
     size_t size = 1000000;
+    int rank = 0;
+
+    std::unordered_map<std::pair<std::string, std::string>, int, PairHash> merge_rank;
 
     while (vocab.size() < size) {
 
@@ -203,6 +232,7 @@ std::vector<std::string> ByteLevelBPE::train(const std::vector<std::string> &dat
 
         std::pair<std::string, std::string> best_pair = findBestPair(pair_freqs);
         std::string merged_word = mergeBestPair(best_pair);
+        merge_rank[best_pair] = rank++;
         vocab.push_back(merged_word);
 
         for (auto &freq_split : freqs_split) {
@@ -226,7 +256,25 @@ std::vector<std::string> ByteLevelBPE::train(const std::vector<std::string> &dat
         }
     }
 
-    return vocab;
+    std::unordered_map<std::string, int> token_ids;
+    for (int i = 0; i < vocab.size(); ++i) {
+        token_ids[vocab[i]] = i;
+    }
+
+//    for (const auto &r : merge_rank) {
+//        std::pair<std::string, std::string> pair_format = r.first;
+//        std::cout << "[" << pair_format.first << " - " << pair_format.second << "] : " << r.second << std::endl;
+//    }
+
+//    for (const auto &v : vocab) {
+//        std::cout << v << std::endl;
+//    }
+
+    for (const auto &token : token_ids) {
+        std::cout << "[" << token.first << "]:" << token.second << std::endl;
+    }
+
+
 }
 
 u_int32_t ByteLevelBPE::getUnicodeCodePoint(const std::string &str, size_t pos, size_t len) {
@@ -243,4 +291,12 @@ bool ByteLevelBPE::isHanzi(uint32_t cp) {
     return (cp >= 0x4E00 && cp <= 0x9FFF) ||
            (cp >= 0x3400 && cp <= 0x4DBF) ||
            (cp >= 0x20000 && cp <= 0x2A6DF);
+}
+
+size_t ByteLevelBPE::utf8CharLen(unsigned char lead) {
+    if (lead < 0x80) return 1;
+    if ((lead & 0xE0) == 0xC0) return 2;
+    if ((lead & 0xF0) == 0xE0) return 3;
+    if ((lead & 0xF8) == 0xF0) return 4;
+    return 1;
 }

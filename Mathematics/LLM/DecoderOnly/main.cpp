@@ -5,7 +5,12 @@
 int main() {
 
     std::vector<std::string> dataset = Gutenberg::getDatasetText();
-    std::vector<std::string> vocab = ByteLevelBPE::train(dataset);
+    ByteLevelBPE::train(dataset);
+
+//    std::string s = "October 26 17 73040 8313802560 [CURRENT OPERATING]: <speed>: 1192.60000000001 <process temp>: 307.610000000001 <torque>: 42.37999999999972 <tool_wear>: 180 ";
+//    std::string t = "October 26 17 73040 8313802560 [NORMAL][PWF]: 機器的驅動系統運作正常。製程所需的扭矩（Torque）與主軸轉速（Rotational Speed）搭配合理，實際消耗功率在額定範圍內（介於 3500 W 到 9000 W 之間）。";
+//    std::string z = "October 26 17 73040 8313802560 [NORMAL][HDF]: 機器製程產生的熱量能正常發散。環境溫度與機器內部製程溫度的差值保持在正常區間內（大於 8.6 K），且主軸轉速正常。 ";
+//    std::vector<std::string> vocabs = ByteLevelBPE::split(z);
 
     return 0;
 }
