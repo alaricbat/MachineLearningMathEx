@@ -1,4 +1,5 @@
 #include "../include/ByteLevelBPE.h"
+#include "../include/TsvVocabStorage.h"
 
 #include <sstream>
 #include <iomanip>
@@ -135,7 +136,7 @@ std::unordered_map<std::string, std::vector<std::string>> ByteLevelBPE::initiali
                 } else {
                     std::string single_byte(1, c);
                     token.push_back(single_byte);
-                };
+                }
 
             }
 
@@ -270,9 +271,18 @@ void ByteLevelBPE::train(const std::vector<std::string> &dataset) {
 //        std::cout << v << std::endl;
 //    }
 
-    for (const auto &token : token_ids) {
-        std::cout << "[" << token.first << "]:" << token.second << std::endl;
+//    for (const auto &token : token_ids) {
+//        std::cout << "[" << token.first << "]:" << token.second << std::endl;
+//    }
+
+    TsvVocabStorage storage;
+
+    if (!storage.save(token_ids, "assets/vocab.txt")) {
+        std::cerr << "Error: Failed to save vocab file!\n";
     }
+
+    std::cout << std::endl;
+    std::cout << "The total size : " << token_ids.size() << std::endl;
 
 
 }

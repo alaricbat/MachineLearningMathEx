@@ -1,11 +1,16 @@
+#include <filesystem>
 #include "include/BookDownloader.h"
 #include "include/ByteLevelBPE.h"
 #include "include/Gutenberg.h"
+
+#include "filesystem"
 
 int main() {
 
     std::vector<std::string> dataset = Gutenberg::getDatasetText();
     ByteLevelBPE::train(dataset);
+
+//    std::cout << "當前工作目錄: " << std::filesystem::current_path() << '\n';
 
 //    std::string s = "October 26 17 73040 8313802560 [CURRENT OPERATING]: <speed>: 1192.60000000001 <process temp>: 307.610000000001 <torque>: 42.37999999999972 <tool_wear>: 180 ";
 //    std::string t = "October 26 17 73040 8313802560 [NORMAL][PWF]: 機器的驅動系統運作正常。製程所需的扭矩（Torque）與主軸轉速（Rotational Speed）搭配合理，實際消耗功率在額定範圍內（介於 3500 W 到 9000 W 之間）。";
