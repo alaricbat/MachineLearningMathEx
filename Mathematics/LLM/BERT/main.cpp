@@ -1,14 +1,33 @@
 #include <filesystem>
-#include "include/BookDownloader.h"
-#include "include/ByteLevelBPE.h"
 #include "include/Gutenberg.h"
+#include "include/ByteLevelBPE.h"
+#include "include/BookDownloader.h"
+#include "include/EmbeddingTable.h"
+#include "include/TsvVocabStorage.h"
 
 #include "filesystem"
 
 int main() {
 
     std::vector<std::string> dataset = Gutenberg::getDatasetText();
-    ByteLevelBPE::train(dataset);
+//    ByteLevelBPE::train(dataset);
+
+    TsvVocabStorage storage;
+    std::unordered_map<std::string, int> token_ids;
+    storage.load(token_ids, "assets/vocab.txt");
+
+    std::unordered_map<std::pair<std::string, std::string>, int, PairHash> merge_rank;
+    storage.loadMergeRank(merge_rank, "assets/merge.txt");
+
+    std::vector<int> ids = EmbeddingTable::encode(
+            "October 26 17 73040 8313802560 [CURRENT OPERATING]: <speed>: 1197.4000000000092 <process temp>: 307.6900000000009 <torque>: 41.41999999999974 <tool_wear>: 156 ",
+            token_ids,
+            merge_rank
+            );
+
+    for (int id : ids) {
+        std::cout << id << std::endl;
+    }
 
 //    std::cout << "當前工作目錄: " << std::filesystem::current_path() << '\n';
 

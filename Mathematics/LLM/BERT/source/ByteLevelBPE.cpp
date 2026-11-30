@@ -137,7 +137,6 @@ std::unordered_map<std::string, std::vector<std::string>> ByteLevelBPE::initiali
                     std::string single_byte(1, c);
                     token.push_back(single_byte);
                 }
-
             }
 
         }
@@ -200,6 +199,9 @@ void ByteLevelBPE::train(const std::vector<std::string> &dataset) {
 
     for (const auto &data : dataset) {
         std::vector<std::string> tmp_list = split(data);
+//        for (const auto &str : tmp_list) {
+//            std::cout << str << std::endl;
+//        }
         words.insert(words.end(), tmp_list.begin(), tmp_list.end());
     }
 
@@ -279,6 +281,10 @@ void ByteLevelBPE::train(const std::vector<std::string> &dataset) {
 
     if (!storage.save(token_ids, "assets/vocab.txt")) {
         std::cerr << "Error: Failed to save vocab file!\n";
+    }
+
+    if (!storage.saveMergeRank(merge_rank, "assets/merge.txt")) {
+        std::cerr << "Error: Failed to save merge rank file!\n";
     }
 
     std::cout << std::endl;

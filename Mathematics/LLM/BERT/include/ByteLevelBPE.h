@@ -34,12 +34,12 @@ public:
     static std::pair<std::string, std::string> findBestPair(const std::unordered_map<std::pair<std::string, std::string>, int, PairHash> &pair_freqs);
     static std::string mergeBestPair(const std::pair<std::string, std::string> &best_pair);
     static void train(const std::vector<std::string> &dataset);
+    static size_t utf8CharLen(unsigned char lead);
 
 private:
 
     static u_int32_t getUnicodeCodePoint(const std::string& str, size_t pos, size_t len);
     static bool isHanzi(uint32_t cp);
-    static size_t utf8CharLen(unsigned char lead);
 
 };
 
