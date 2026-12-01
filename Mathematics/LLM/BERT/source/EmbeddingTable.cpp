@@ -64,3 +64,9 @@ std::vector<int> EmbeddingTable::encode(
 
     return result;
 }
+
+std::vector<int> EmbeddingTable::padding(const std::vector<int> &encode_lst) {
+    std::vector<int> result(encode_lst.begin(), encode_lst.end());
+    result.resize(MAX_PADDING, 0);
+    return result;
+}

@@ -20,14 +20,19 @@ int main() {
     storage.loadMergeRank(merge_rank, "assets/merge.txt");
 
     std::vector<int> ids = EmbeddingTable::encode(
-            "October 26 17 73040 8313802560 [CURRENT OPERATING]: <speed>: 1197.4000000000092 <process temp>: 307.6900000000009 <torque>: 41.41999999999974 <tool_wear>: 156 ",
+            "October 26 17 73040 8313802560 [NORMAL][PWF]: 機器的驅動系統運作正常。製程所需的扭矩（Torque）與主軸轉速（Rotational Speed）搭配合理，實際消耗功率在額定範圍內（介於 3500 W 到 9000 W 之間）。",
             token_ids,
             merge_rank
             );
 
-    for (int id : ids) {
+    std::vector<int> padding_ids = EmbeddingTable::padding(ids);
+
+    std::cout << "Size: " << padding_ids.size() << std::endl;
+
+    for (int id : padding_ids) {
         std::cout << id << std::endl;
     }
+
 
 //    std::cout << "當前工作目錄: " << std::filesystem::current_path() << '\n';
 
