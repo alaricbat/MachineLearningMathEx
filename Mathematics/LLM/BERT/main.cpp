@@ -19,19 +19,19 @@ int main() {
     std::unordered_map<std::pair<std::string, std::string>, int, PairHash> merge_rank;
     storage.loadMergeRank(merge_rank, "assets/merge.txt");
 
-    std::vector<int> ids = EmbeddingTable::encode(
+    EmbeddingTable emb_table(10246, 384, 0, 42);
+
+    std::vector<int> ids = emb_table.encode(
             "October 26 17 73040 8313802560 [NORMAL][PWF]: 機器的驅動系統運作正常。製程所需的扭矩（Torque）與主軸轉速（Rotational Speed）搭配合理，實際消耗功率在額定範圍內（介於 3500 W 到 9000 W 之間）。",
             token_ids,
             merge_rank
             );
+    std::vector<int> attention_mask;
+    std::vector<int> aligned_ids = emb_table.paddingWithMask(ids, attention_mask);
 
-    std::vector<int> padding_ids = EmbeddingTable::padding(ids);
+    std::vector<float> token_embeddings = emb_table.lookup(aligned_ids);
 
-    std::cout << "Size: " << padding_ids.size() << std::endl;
-
-    for (int id : padding_ids) {
-        std::cout << id << std::endl;
-    }
+    std::cout << "Embedding 向量總數: " << token_embeddings.size() << "\n";
 
 
 //    std::cout << "當前工作目錄: " << std::filesystem::current_path() << '\n';
