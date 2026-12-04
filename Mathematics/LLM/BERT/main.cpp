@@ -1,4 +1,5 @@
 #include <filesystem>
+#include "include/LayerNorm.h"
 #include "include/Gutenberg.h"
 #include "include/ByteLevelBPE.h"
 #include "include/BookDownloader.h"
@@ -31,7 +32,8 @@ int main() {
 
     std::vector<float> token_embeddings = emb_table.lookup(aligned_ids);
 
-    std::cout << "Embedding 向量總數: " << token_embeddings.size() << "\n";
+    LayerNorm norm(384, 0.5, 0.5, 1e-5);
+    norm.forward(token_embeddings, aligned_ids.size());
 
 
 //    std::cout << "當前工作目錄: " << std::filesystem::current_path() << '\n';

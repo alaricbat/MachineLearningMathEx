@@ -1,10 +1,7 @@
 #include <algorithm>
-#include <bit>
 #include <climits>
-#include <cstddef>
 #include <random>
 #include "../include/EmbeddingTable.h"
-#include "../include/ByteLevelBPE.h"
 
 EmbeddingTable::EmbeddingTable(size_t vocab_size, size_t emded_dim, int pad_id, unsigned int seed)
 : vocab_size_(vocab_size), embed_dim_(emded_dim), pad_id_(pad_id), weights_(vocab_size * emded_dim, 0.0f) {
@@ -85,12 +82,6 @@ std::vector<int> EmbeddingTable::encode(
         }
     }
 
-    return result;
-}
-
-std::vector<int> EmbeddingTable::padding(const std::vector<int> &encode_lst) const {
-    std::vector<int> result(encode_lst.begin(), encode_lst.end());
-    result.resize(MAX_PADDING, 0);
     return result;
 }
 
