@@ -1,5 +1,7 @@
 #include "../include/LayerNorm.h"
 
+#include <cmath>
+
 LayerNorm::LayerNorm(size_t dim, float gamma, float beta, float eps)
 : dim_(dim), gamma_(gamma), beta_(beta), eps_(eps){}
 
@@ -9,7 +11,7 @@ std::vector<float> LayerNorm::forward(const std::vector<float> &input, const uns
     std::vector<float> var(padding_size, 0.0);
 
     for (unsigned int i = 0; i < padding_size; ++i) {
-        unsigned int start_idx = i * padding_size;
+        unsigned int start_idx = i * dim_;
         unsigned int end_idx = start_idx + dim_;
         std::vector<float> input_i(input.begin() + start_idx, input.begin() + end_idx);
         float avg_i = 0.0;
@@ -20,12 +22,13 @@ std::vector<float> LayerNorm::forward(const std::vector<float> &input, const uns
     }
 
     for (unsigned int i = 0; i < padding_size; ++i) {
-        unsigned int start_idx = i * padding_size;
+        unsigned int start_idx = i * dim_;
         unsigned int end_idx = start_idx + dim_;
         std::vector<float> input_i(input.begin() + start_idx, input.begin() + end_idx);
         std::vector<float> var_i(dim_, 0.0);
         for (unsigned int j = 0; j < dim_; ++j) {
-            var_i[j] = input_i[j] - mu[i];
+            float diff = input_i[j] - mu[i];
+            var_i[j] = diff * diff;
         }
         float sum_var = 0.0;
         for (const auto &entry : var_i) {
@@ -34,10 +37,16 @@ std::vector<float> LayerNorm::forward(const std::vector<float> &input, const uns
         var[i] = sum_var / static_cast<float >(dim_);
     }
 
-    for (const auto &entry : var) {
-        std::cout << entry << std::endl;
+    std::vector<float> norm(input.size(), 0.0);
+    for (int i = 0; i < padding_size; ++i) {
+        unsigned int start_idx = i * dim_;
+        unsigned int end_idx = start_idx + dim_;
+        std::vector<float> input_i(input.begin() + start_idx, input.begin() + end_idx);
+        for (unsigned int j = 0; j < dim_; ++j) {
+            norm[start_idx + j] = gamma_ * ((input_i[j] - mu[i]) / std::sqrt(var[i] + eps_)) + beta_;
+        }
     }
 
-    return mu;
+    return norm;
 
 }

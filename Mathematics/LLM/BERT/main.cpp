@@ -31,10 +31,15 @@ int main() {
     std::vector<int> aligned_ids = emb_table.paddingWithMask(ids, attention_mask);
 
     std::vector<float> token_embeddings = emb_table.lookup(aligned_ids);
+//    for (float t : token_embeddings) {
+//        std::cout << t << std::endl;
+//    }
 
     LayerNorm norm(384, 0.5, 0.5, 1e-5);
-    norm.forward(token_embeddings, aligned_ids.size());
-
+    std::vector<float> norm_result = norm.forward(token_embeddings, aligned_ids.size());
+    for (const auto &n : norm_result) {
+        std::cout << n << std::endl;
+    }
 
 //    std::cout << "當前工作目錄: " << std::filesystem::current_path() << '\n';
 
