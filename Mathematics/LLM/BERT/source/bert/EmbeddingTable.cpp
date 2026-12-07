@@ -1,7 +1,7 @@
 #include <algorithm>
 #include <climits>
 #include <random>
-#include "../include/EmbeddingTable.h"
+#include "../../include/bert/EmbeddingTable.h"
 
 EmbeddingTable::EmbeddingTable(size_t vocab_size, size_t emded_dim, int pad_id, unsigned int seed)
 : vocab_size_(vocab_size), embed_dim_(emded_dim), pad_id_(pad_id), weights_(vocab_size * emded_dim, 0.0f) {

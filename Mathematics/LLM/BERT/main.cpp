@@ -1,10 +1,11 @@
 #include <filesystem>
-#include "include/LayerNorm.h"
 #include "include/Gutenberg.h"
 #include "include/ByteLevelBPE.h"
 #include "include/BookDownloader.h"
-#include "include/EmbeddingTable.h"
 #include "include/TsvVocabStorage.h"
+#include "include/bert/Dropout.h"
+#include "include/bert/LayerNorm.h"
+#include "include/bert/EmbeddingTable.h"
 
 #include "filesystem"
 
@@ -40,6 +41,9 @@ int main() {
     for (const auto &n : norm_result) {
         std::cout << n << std::endl;
     }
+
+    Dropout dropout(0.1f, 42);
+    dropout.forward(norm_result, true);
 
 //    std::cout << "當前工作目錄: " << std::filesystem::current_path() << '\n';
 
