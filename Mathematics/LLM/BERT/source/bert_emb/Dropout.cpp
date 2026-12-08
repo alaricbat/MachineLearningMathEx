@@ -1,4 +1,4 @@
-#include "../../include/bert/Dropout.h"
+#include "../../include/bert_emb/Dropout.h"
 
 Dropout::Dropout(float drop_prob, unsigned int seed)
 : drop_prob_(drop_prob), rng_(seed){

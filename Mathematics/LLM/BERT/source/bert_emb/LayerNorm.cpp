@@ -1,4 +1,4 @@
-#include "../../include/bert/LayerNorm.h"
+#include "../../include/bert_emb/LayerNorm.h"
 
 #include <cmath>
 

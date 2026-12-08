@@ -3,9 +3,10 @@
 #include "include/ByteLevelBPE.h"
 #include "include/BookDownloader.h"
 #include "include/TsvVocabStorage.h"
-#include "include/bert/Dropout.h"
-#include "include/bert/LayerNorm.h"
-#include "include/bert/EmbeddingTable.h"
+#include "include/bert_emb//Dropout.h"
+#include "include/bert_emb/LayerNorm.h"
+#include "include/bert_emb/EmbeddingTable.h"
+#include "include/bert_emb/PositionalEncoding.h"
 
 #include "filesystem"
 
@@ -28,6 +29,7 @@ int main() {
             token_ids,
             merge_rank
             );
+
     std::vector<int> attention_mask;
     std::vector<int> aligned_ids = emb_table.paddingWithMask(ids, attention_mask);
 
@@ -38,12 +40,18 @@ int main() {
 
     LayerNorm norm(384, 0.5, 0.5, 1e-5);
     std::vector<float> norm_result = norm.forward(token_embeddings, aligned_ids.size());
-    for (const auto &n : norm_result) {
-        std::cout << n << std::endl;
-    }
+//    for (const auto &n : norm_result) {
+//        std::cout << n << std::endl;
+//    }
 
     Dropout dropout(0.1f, 42);
     dropout.forward(norm_result, true);
+
+    PositionalEncoding encoding(128, 384);
+    std::vector<float> encode_result = encoding.build();
+//    for (const auto &encode : encode_result) {
+//        std::cout << encode << std::endl;
+//    }
 
 //    std::cout << "當前工作目錄: " << std::filesystem::current_path() << '\n';
 
