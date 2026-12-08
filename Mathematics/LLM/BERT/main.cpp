@@ -7,6 +7,7 @@
 #include "include/bert_emb/LayerNorm.h"
 #include "include/bert_emb/EmbeddingTable.h"
 #include "include/bert_emb/PositionalEncoding.h"
+#include "include/bert_emb/TokenTypeEmbedding.h"
 
 #include "filesystem"
 
@@ -51,6 +52,12 @@ int main() {
     std::vector<float> encode_result = encoding.build();
 //    for (const auto &encode : encode_result) {
 //        std::cout << encode << std::endl;
+//    }
+
+    TokenTypeEmbedding token_type;
+    std::vector<float> type_result = token_type.forward(ids);
+//    for (const auto &type : type_result) {
+//        std::cout << type << std::endl;
 //    }
 
 //    std::cout << "當前工作目錄: " << std::filesystem::current_path() << '\n';
