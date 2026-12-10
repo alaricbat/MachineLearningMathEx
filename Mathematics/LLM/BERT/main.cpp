@@ -3,6 +3,7 @@
 #include "include/ByteLevelBPE.h"
 #include "include/BookDownloader.h"
 #include "include/TsvVocabStorage.h"
+#include "include/bert_layer/Linear.h"
 #include "include/bert_emb/BertEmbedding.h"
 
 int main() {
@@ -32,9 +33,10 @@ int main() {
     BertEmbedding bert_emb;
     std::vector<float> bert_emb_result = bert_emb.forward(aligned_ids, token_type_ids, true);
 
-    for (float bert : bert_emb_result) {
-        std::cout << bert << std::endl;
-    }
+    Linear linear(384, 555, true, 42);
+    std::vector<float> linear_result = linear.forward(bert_emb_result).data;
+
+    std::cout << "[The final size]: " << linear_result.size() << std::endl;
 
     return 0;
 }
